@@ -4,3 +4,4 @@ current = float(input("Enter current (A): "))
 power = voltage * current
 
 print("Power =", power, "W")
+//hello
