@@ -1,10 +1,4 @@
-#!/usr/bin/env python3
-"""Upload a 4-waypoint mission to ArduCopter, fly it, and record telemetry.
 
-Usage:  python mission.py [--connect udpin:0.0.0.0:14560]
-Writes: telemetry.csv (one row per position update), telemetry.tlog (raw MAVLink),
-        mission_log.txt (events)
-"""
 import argparse
 import csv
 import math
@@ -15,8 +9,7 @@ from pymavlink import mavutil
 
 mavlink = mavutil.mavlink
 
-TAKEOFF_ALT = 10  # metres above home
-# (metres north of home, metres east of home, altitude above home)
+TAKEOFF_ALT = 10  
 WAYPOINTS = [(60, 0, 20), (60, 60, 35), (0, 60, 15), (-30, 20, 30)]
 
 FIELDS = ["time_s", "mode", "armed", "wp_seq", "lat", "lon", "alt_rel_m",
@@ -50,7 +43,6 @@ class Vehicle:
         msg = self.master.recv_match(blocking=True, timeout=timeout)
         if msg is None or msg.get_type() == "BAD_DATA":
             return None
-        # tlog format: 8-byte microsecond timestamp + raw packet
         self.tlog.write(struct.pack(">Q", int(time.time() * 1e6)) + msg.get_msgbuf())
         self._record(msg)
         return msg
@@ -213,7 +205,7 @@ def main():
         v.log("Mission started")
 
         deadline = time.time() + 600
-        while v.state["armed"] == 1:  # RTL lands and disarms
+        while v.state["armed"] == 1:  
             v.recv()
             if time.time() > deadline:
                 v.set_mode("RTL")
